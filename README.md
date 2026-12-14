@@ -158,6 +158,47 @@ Restart your AI client after saving the config.
 
 ---
 
+## Remote HTTP server (remote-mcp-manager)
+
+Besides stdio, the server speaks MCP over **Streamable HTTP** (stateless, JSON responses), so it can run as a remote MCP, e.g. installed from this repo with [remote-mcp-manager](https://github.com/Dasemu/remote-mcp-manager).
+
+```bash
+npm run build
+PORT=8080 HOST=0.0.0.0 npm start     # = node dist/index.js --http
+```
+
+- Endpoint: `POST http://<host>:<port>/mcp` (override with `MCP_HTTP_PATH`); `GET /health` for checks.
+- Transport selection: `--http` / `--stdio` flags, else `MCP_TRANSPORT=http|stdio`, else stdio.
+- The HTTP server has **no authentication of its own**: put it behind something that does (remote-mcp-manager's bearer-token proxy does this). Don't expose the port publicly by itself.
+
+### Installing it in remote-mcp-manager
+
+1. In the manager, install from this repo's URL. Nixpacks builds it with Node 20 (`nixpacks.toml`, `.nvmrc`) and starts `node dist/index.js --http`.
+2. Keep the manager's defaults: port env var `PORT`, host env var `HOST`, HTTP path `/mcp`.
+3. Fill in the env vars the wizard detects from `.env.example`:
+
+| Variable | Required for | Notes |
+|---|---|---|
+| `BING_WEBMASTER_API_KEY` | Bing tools | Bing Webmaster → Settings → API Access |
+| `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET` | GSC + Indexing tools | OAuth2 client from Google Cloud Console |
+| `GSC_REFRESH_TOKEN` | GSC + Indexing tools | See below |
+| `GSC_DEFAULT_SITE` | optional | e.g. `sc-domain:example.com` |
+| `BING_DEFAULT_SITE` | optional | e.g. `https://example.com/` |
+
+Empty variables are treated as unset, so you can leave out whichever service you don't use.
+
+**Getting `GSC_REFRESH_TOKEN`:** the OAuth flow needs a browser and a `localhost` callback, so run it once on your own machine, not in the container:
+
+```bash
+GSC_CLIENT_ID=... GSC_CLIENT_SECRET=... npx @patchwindow/seo-mcp auth gsc
+```
+
+(or `npm run auth:gsc` from a clone). When it finishes it prints `GSC_REFRESH_TOKEN=...`; paste that value into the manager. Access tokens are minted from it automatically. Treat it like a password.
+
+4. Deploy, then use the manager's `https://<your-domain>/mcp/<slug>` URL with its bearer token in your MCP client.
+
+---
+
 ## Tools Reference
 
 `*` = not required if `default_site` is set in `~/.seo-mcp/config.json`.

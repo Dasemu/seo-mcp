@@ -39,6 +39,8 @@ export async function setupGsc() {
     // open is optional — user can visit the URL manually
   }
 
+  let refreshToken: string | undefined;
+
   await new Promise<void>((resolve, reject) => {
     const server = http.createServer(async (req, res) => {
       try {
@@ -70,6 +72,7 @@ export async function setupGsc() {
 
         const { tokens } = await oauth2.getToken(code);
         writeTokens(tokens as Record<string, unknown>);
+        refreshToken = tokens.refresh_token ?? undefined;
 
         res.writeHead(200, { "Content-Type": "text/html" });
         res.end(
@@ -99,4 +102,13 @@ export async function setupGsc() {
 
   console.log("\nGSC authentication complete. Token saved to ~/.seo-mcp/gsc-token.json");
   console.log("You can now start the MCP server.");
+
+  if (refreshToken) {
+    console.log(
+      "\nTo run the server somewhere without this token file (e.g. a container under\n" +
+      "remote-mcp-manager), set this environment variable alongside GSC_CLIENT_ID and\n" +
+      "GSC_CLIENT_SECRET. Treat it like a password:\n\n" +
+      `GSC_REFRESH_TOKEN=${refreshToken}`
+    );
+  }
 }

@@ -1,5 +1,7 @@
+import { envValue } from "../config.js";
+
 export function getBingApiKey(configKey?: string): string {
-  const key = process.env.BING_WEBMASTER_API_KEY ?? configKey;
+  const key = envValue("BING_WEBMASTER_API_KEY") ?? configKey;
   if (!key) {
     throw new Error(
       "Bing API key not configured.\n" +
