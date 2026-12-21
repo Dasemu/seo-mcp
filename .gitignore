@@ -5,3 +5,5 @@ node_modules/
 dist/
 *.js.map
 *.d.ts.map
+
+.claude/settings.local.json
