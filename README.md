@@ -378,10 +378,16 @@ Planned for a future release:
 
 ---
 
+## Fork notes
+
+This repository is Dasemu's fork of [patchwindow/seo-mcp](https://github.com/patchwindow/seo-mcp), kept for
+use with [remote-mcp-manager](https://github.com/Dasemu/remote-mcp-manager): it adds the Streamable HTTP transport
+(`--http`, `PORT`/`HOST`) and env-based configuration. The npm package name is unchanged.
+
 ## Building from Source
 
 ```bash
-git clone https://github.com/patchwindow/seo-mcp
+git clone https://github.com/Dasemu/seo-mcp
 cd seo-mcp
 npm install
 npm run build
