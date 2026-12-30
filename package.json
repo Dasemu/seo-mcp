@@ -1,6 +1,6 @@
 {
   "name": "@patchwindow/seo-mcp",
-  "version": "0.3.0",
+  "version": "1.0.1",
   "description": "MCP server for Google Search Console and Bing Webmaster Tools.",
   "type": "module",
   "main": "dist/index.js",
